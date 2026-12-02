@@ -20,3 +20,15 @@ A messaging website for everyone. It's trying to offer a Privacy, Lightweight an
 ## Preview
 
 <img width="1073" height="740" alt="image" src="https://github.com/user-attachments/assets/d58f1666-59c0-4784-9697-32d81af922c3" />
+
+## How to setup on your own 
+
+1. Download it and unzip
+```cd ~/Chatly```
+2. Setup Virtual Environment and Turn it on 
+```python3 -m venv .venv ```
+```source .venv/bin/activate```
+3. Install Dependencies
+```pip install -r requirements.txt```
+4. Start It
+```python app.py```
