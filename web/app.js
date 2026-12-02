@@ -19,6 +19,7 @@ let mentionState = {
     index: 0
 };
 let seenMessageIds = new Set();
+let suppressNextPollNotifications = true;
 let notificationSettings = {
     enabled: true,
     privateMessages: true,
@@ -631,6 +632,8 @@ function resetMessages() {
     lastId = 0;
     oldestId = null;
     seenMessageIds.clear();
+
+    suppressNextPollNotifications = true;
 
     $("messages").replaceChildren();
     $("older-button").classList.add("hidden");
@@ -1398,7 +1401,7 @@ function notifyMessage(message) {
 
 /* MESSAGE DISPLAY AND HISTORY */
 
-function appendMessages(messages, older = false) {
+function appendMessages(messages, older = false, silent = false) {
     const box = $("messages");
     const previousHeight = box.scrollHeight;
     const previousTop = box.scrollTop;
@@ -1408,7 +1411,7 @@ function appendMessages(messages, older = false) {
 
         seenMessageIds.add(message.id);
 
-        if (!older) {
+        if (!older && !silent) {
             notifyMessage(message);
         }
 
@@ -1439,7 +1442,7 @@ function appendMessages(messages, older = false) {
 
         const author = document.createElement("span");
         author.className = "message-author";
-        
+
         author.classList.add("profile-clickable");
 
 
@@ -1506,14 +1509,8 @@ function appendMessages(messages, older = false) {
 
                 image.className = "message-image";
                 image.loading = "lazy";
-                avatar.classList.add("profile-clickable");
 
-                avatar.onclick = () => {
-                    openUserProfile(message.sender_id);
-                };
-                
-                image.alt =
-                    attachment.original_filename || "Shared image";
+                image.alt = attachment.original_filename || "Shared image";
 
                 image.src =
                     "/api/attachments/" + attachment.id + "?thumbnail=1";
@@ -1592,7 +1589,11 @@ async function pollMessages() {
             return;
         }
 
-        appendMessages(data.messages);
+        const silent = suppressNextPollNotifications;
+
+        appendMessages(data.messages, false, silent);
+
+        suppressNextPollNotifications = false;
 
         $("connection-status").textContent =
             "Connected. Messages are saved on the server.";
