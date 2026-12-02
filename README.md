@@ -2,6 +2,7 @@
 A Light Messaging Website powered by Python
 A messaging website for everyone. It's trying to offer a Privacy, Lightweight and anonymous for a basic public chat that everyone can use easily. It's built using HTML, CSS, Javascript and Python. It's indeed still a new website and may buggy.
 
+***NOTE: Because this website is still new and using a free hosting, there's may a bugs everywhere and will not work as expected!***
 
 ## Features
 - You post messages or image with caption.
@@ -27,12 +28,13 @@ A messaging website for everyone. It's trying to offer a Privacy, Lightweight an
 ```
 cd ~/Chatly
 ```
-2. Setup Virtual Environment and Turn it on 
+2. Setting the configuration in config.py (and app.py if you want to change image processing quality)
+3. Setup Virtual Environment and Turn it on 
 ```
 python3 -m venv .venv
 source .venv/bin/activate
 ```
-3. Install Dependencies
+4. Install Dependencies
 ```
 pip install -r requirements.txt
 ```
