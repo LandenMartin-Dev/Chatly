@@ -11,9 +11,7 @@ def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-# --------------------------------------------------
 # ENCRYPTION
-# --------------------------------------------------
 
 def get_key():
     try:
@@ -45,9 +43,7 @@ def decrypt_message(message):
     return cipher.decrypt(message.encode()).decode()
 
 
-# --------------------------------------------------
 # DATABASE CONNECTION
-# --------------------------------------------------
 
 def connect():
     db = sqlite3.connect(DATABASE, timeout=10)
@@ -58,9 +54,7 @@ def connect():
     return db
 
 
-# --------------------------------------------------
 # DATABASE MIGRATION
-# --------------------------------------------------
 
 def migrate_database(db):
     """
@@ -91,9 +85,7 @@ def migrate_database(db):
             )
 
 
-# --------------------------------------------------
 # DATABASE INITIALIZATION
-# --------------------------------------------------
 
 def init_db():
     db = connect()
@@ -234,9 +226,7 @@ def init_db():
     db.close()
 
 
-# --------------------------------------------------
 # MESSAGE RETENTION
-# --------------------------------------------------
 
 def cleanup_global_messages():
     cutoff = (
@@ -255,9 +245,7 @@ def cleanup_global_messages():
     db.close()
 
 
-# --------------------------------------------------
 # MESSAGE HANDLING
-# --------------------------------------------------
 
 def save_message(room_id, sender_id, recipient_id, message):
     db = connect()
@@ -282,9 +270,8 @@ def save_message(room_id, sender_id, recipient_id, message):
     return message_id
 
 
-# --------------------------------------------------
+
 # GLOBAL AND ROOM MESSAGES
-# --------------------------------------------------
 
 def get_global_messages(room_id, after=0, before=None, limit=50):
     db = connect()
@@ -338,9 +325,8 @@ def get_global_messages(room_id, after=0, before=None, limit=50):
     return [decode_message(row) for row in rows]
 
 
-# --------------------------------------------------
+
 # PRIVATE MESSAGES
-# --------------------------------------------------
 
 def get_private_messages(
     user_id,
@@ -435,9 +421,8 @@ def get_private_messages(
     return [decode_message(row) for row in rows]
 
 
-# --------------------------------------------------
+
 # IMAGE ATTACHMENTS
-# --------------------------------------------------
 
 def save_attachment(
     message_id,
@@ -540,9 +525,7 @@ def delete_attachment(attachment_id):
     return dict(row)
 
 
-# --------------------------------------------------
 # MESSAGE DECODING
-# --------------------------------------------------
 
 def decode_message(row):
     keys = row.keys()
