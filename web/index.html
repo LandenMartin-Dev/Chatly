@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>LiteChat</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div id="login-page" class="login-page">
+
+    <form id="login-form" class="login-box">
+        <h1>LiteChat</h1>
+        <p>Local Network Messenger</p>
+
+        <label for="login-username">Username</label>
+        <input
+            id="login-username"
+            type="text"
+            required
+            minlength="3"
+            maxlength="24"
+            autocomplete="username"
+        >
+
+        <label for="login-password">Password</label>
+        <input
+            id="login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+        >
+
+        <div class="button-row">
+            <button type="submit">Login</button>
+            <button type="button" id="show-register">Register</button>
+        </div>
+
+        <p id="login-error" class="error"></p>
+    </form>
+
+    <form id="register-form" class="login-box hidden">
+        <h1>Create account</h1>
+
+        <label for="register-username">Username</label>
+        <input
+            id="register-username"
+            type="text"
+            required
+            minlength="3"
+            maxlength="24"
+            autocomplete="username"
+        >
+
+        <label for="register-password">Password</label>
+        <input
+            id="register-password"
+            type="password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+        >
+
+        <div class="button-row">
+            <button type="submit">Create account</button>
+            <button type="button" id="show-login">Back</button>
+        </div>
+
+        <p id="register-error" class="error"></p>
+    </form>
+
+</div>
+
+
+<!-- MAIN APPLICATION -->
+
+<div id="application" class="application hidden">
+
+    <!-- TOP BAR -->
+
+    <header class="topbar">
+
+        <strong>LiteChat</strong>
+
+        <div class="header-user">
+            <img
+                id="current-user-avatar"
+                class="user-avatar"
+                src=""
+                alt=""
+            >
+
+            <span id="header-username"></span>
+        </div>
+
+        <div class="header-actions">
+
+            <span>
+                <span class="online-dot"></span>
+                <span id="online-count">0</span> online
+            </span>
+
+
+            <button type="button" id="settings-button">
+                Settings
+            </button>
+
+            <button type="button" id="admin-button" class="hidden">
+                Administration
+            </button>
+
+            <button type="button" id="logout-button">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN LAYOUT -->
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h4>MESSAGES</h4>
+
+            <button
+                type="button"
+                id="global-button"
+                class="nav-item selected"
+            >
+                Global Chat
+            </button>
+
+            <h4>PRIVATE MESSAGES</h4>
+
+            <div id="user-list"></div>
+
+            <h4>MY CHATROOMS</h4>
+
+            <div id="room-list"></div>
+
+            <div class="sidebar-actions">
+
+                <button type="button" id="create-room-button">
+                    Create room
+                </button>
+
+                <button type="button" id="browse-rooms-button">
+                    Browse rooms
+                </button>
+
+                <button type="button" id="join-private-button">
+                    Join private room
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CHAT AREA -->
+
+        <main class="chat-area">
+
+            <div class="chat-heading">
+
+                <div>
+                    <strong id="chat-title">Global Chat</strong>
+
+                    <small id="chat-description">
+                        Messages visible to everyone
+                    </small>
+                </div>
+
+                <div id="room-actions"></div>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+
+            <div id="messages" class="messages"></div>
+
+            <div class="history-row">
+
+                <button
+                    type="button"
+                    id="older-button"
+                    class="hidden"
+                >
+                    Load older messages
+                </button>
+
+            </div>
+
+
+            <!-- MESSAGE COMPOSER -->
+
+            <form id="send-form" class="composer">
+
+                <input
+                    id="message-input"
+                    type="text"
+                    maxlength="1000"
+                    placeholder="Write a message..."
+                    autocomplete="off"
+                >
+
+                <button type="submit">Send</button>
+
+            </form>
+
+
+            <!-- CONNECTION STATUS -->
+
+            <div id="connection-status" class="status-bar">
+                Connected to LiteChat
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- GENERAL DIALOG -->
+
+<div id="dialog" class="dialog hidden">
+
+    <div class="dialog-box">
+
+        <div class="dialog-heading">
+
+            <strong id="dialog-title">LiteChat</strong>
+
+            <button type="button" id="dialog-close">
+                X
+            </button>
+
+        </div>
+
+        <div id="dialog-content"></div>
+
+    </div>
+
+</div>
+
+
+<!-- SETTINGS DIALOG -->
+
+<div id="settings-dialog" class="dialog hidden">
+
+    <div class="dialog-box settings-box">
+
+        <div class="dialog-heading">
+
+            <strong>Settings</strong>
+
+            <button
+                type="button"
+                id="settings-close"
+            >
+                X
+            </button>
+
+        </div>
+
+
+        <form id="settings-form">
+
+            <!-- PROFILE SETTINGS -->
+
+            <section class="settings-section">
+
+                <h3>My Profile</h3>
+
+                <div class="settings-avatar-section">
+
+                    <img
+                        id="settings-avatar-preview"
+                        class="settings-avatar"
+                        src=""
+                        alt="Profile avatar"
+                    >
+
+                    <div>
+
+                        <label for="settings-avatar">
+                            Change avatar
+                        </label>
+
+                        <input
+                            id="settings-avatar"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                        >
+
+                        <small>
+                            PNG, JPG or WebP image.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <label for="settings-display-name">
+                    Display name
+                </label>
+
+                <input
+                    id="settings-display-name"
+                    type="text"
+                    maxlength="40"
+                    placeholder="Your display name"
+                >
+
+
+                <label for="settings-about">
+                    Description
+                </label>
+
+                <textarea
+                    id="settings-about"
+                    maxlength="200"
+                    rows="3"
+                    placeholder="Tell people about yourself..."
+                ></textarea>
+
+            </section>
+
+
+            <!-- ACCOUNT INFORMATION -->
+
+            <section class="settings-section">
+
+                <h3>Account Information</h3>
+
+                <label for="settings-user-id">
+                    User ID
+                </label>
+
+                <input
+                    id="settings-user-id"
+                    type="text"
+                    readonly
+                >
+
+                <label for="settings-username">
+                    Username
+                </label>
+
+                <input
+                    id="settings-username"
+                    type="text"
+                    readonly
+                >
+
+            </section>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <section class="settings-section">
+
+                <h3>Notifications</h3>
+
+                <label class="settings-option">
+
+                    <input
+                        id="setting-notifications"
+                        type="checkbox"
+                        checked
+                    >
+
+                    Enable notifications
+
+                </label>
+
+                <label class="settings-option">
+
+                    <input
+                        id="setting-private-notifications"
+                        type="checkbox"
+                        checked
+                    >
+
+                    Private messages
+
+                </label>
+
+                <label class="settings-option">
+
+                    <input
+                        id="setting-mentions"
+                        type="checkbox"
+                        checked
+                    >
+
+                    Mentions
+
+                </label>
+
+                <label class="settings-option">
+
+                    <input
+                        id="setting-replies"
+                        type="checkbox"
+                        checked
+                    >
+
+                    Replies
+
+                </label>
+
+                <label class="settings-option">
+
+                    <input
+                        id="setting-notification-sound"
+                        type="checkbox"
+                        checked
+                    >
+
+                    Notification sound
+
+                </label>
+
+            </section>
+
+
+            <!-- APPEARANCE -->
+
+            <section class="settings-section">
+
+                <h3>Appearance</h3>
+
+                <label for="settings-theme">
+                    Theme
+                </label>
+
+                <select id="settings-theme">
+
+                    <option value="light">
+                        Light
+                    </option>
+
+                    <option value="dark">
+                        Dark
+                    </option>
+
+                </select>
+
+            </section>
+
+
+            <!-- SAVE BUTTON -->
+
+            <div class="settings-actions">
+
+                <p
+                    id="settings-error"
+                    class="error"
+                ></p>
+
+                <button type="submit" id="save-settings-button">
+                    Save Settings
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="/app.js"></script>
+
+</body>
+</html>

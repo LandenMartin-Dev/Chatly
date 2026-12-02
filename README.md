@@ -1,21 +1,17 @@
-# Chatly
-A messaging website for everyone. It's trying to offer a Privacy, Lightweight and anonymous for a basic public chat that everyone can use easily. It's built using HTML, CSS, Javascript and Python. It's indeed still a new website and may buggy.
+# LiteChat v1.0
 
+Small LAN chat server for Raspberry Pi, with a browser client and terminal client.
 
-## Features
-- You post messages or image with caption.
-- There's a avatar setting so you can put display name, descrition and profile image.
-- Image is heavily optimized to keep server storage low.
-- The message can include a reply or a mention to trigger a notification
-- It can create a public/private chatroom with basic permission for owner and moderators.
-- Private chatroom is secured with a Room ID and Access key to join it.
+## Install on Raspberry Pi OS
 
-## Incoming features
-- Better website synchronization so it can be a proper livechat
-- Expand admin power in public/private chatroom
-- Fixed bugs on current features
-- No idea (Give me idea)
-
-## Preview
-
-<img width="1073" height="740" alt="image" src="https://github.com/user-attachments/assets/d58f1666-59c0-4784-9697-32d81af922c3" />
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv
+mkdir -p ~/LiteChat
+cd ~/LiteChat
+# Copy/extract the project files here
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
