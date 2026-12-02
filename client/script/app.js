@@ -100,6 +100,82 @@ function closeDialog() {
     $("dialog").classList.add("hidden");
 }
 
+async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return;
+        } catch {
+            // Fall back to the older copy command when clipboard access is denied.
+        }
+    }
+
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+
+    let copied = false;
+    try {
+        copied = typeof document.execCommand === "function"
+            && document.execCommand("copy");
+    } catch {
+        copied = false;
+    } finally {
+        field.remove();
+    }
+
+    if (!copied) {
+        throw new Error("Copy failed. Select the value and copy it manually.");
+    }
+}
+
+function showRoomCredentials(roomCode, accessKey, note) {
+    const content = document.createElement("div");
+    const section = document.createElement("div");
+    section.className = "dialog-section";
+
+    const description = document.createElement("p");
+    description.textContent = note;
+    section.appendChild(description);
+
+    const status = document.createElement("p");
+    status.setAttribute("aria-live", "polite");
+
+    for (const [label, value] of [
+        ["Chat ID", roomCode],
+        ["Access key", accessKey]
+    ]) {
+        const row = document.createElement("div");
+        row.className = "data-row";
+
+        const text = document.createElement("span");
+        text.textContent = `${label}: ${value}`;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Copy";
+        button.onclick = async () => {
+            try {
+                await copyText(value);
+                status.textContent = `${label} copied.`;
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        };
+
+        row.append(text, button);
+        section.appendChild(row);
+    }
+
+    section.appendChild(status);
+    content.appendChild(section);
+    showDialog("Private Room Details", content);
+}
+
 $("dialog-close").onclick = closeDialog;
 
 /* LOGIN AND REGISTRATION */
@@ -729,7 +805,7 @@ function showRoomInfo(room) {
             <div class="data-row"><span>Chat ID</span><b id="info-code"></b></div>
             <div class="data-row"><span>Visibility</span><b id="info-visibility"></b></div>
             <div class="data-row"><span>Members</span><b id="info-count"></b></div>
-            <div class="data-row"><span>Owner</span><b id="info-owner"></b></div>
+            <div class="data-row"><span>Room admin</span><b id="info-owner"></b></div>
             <p id="info-description"></p>
             <button id="leave-room">Leave room</button>
         </div>
@@ -795,24 +871,27 @@ $("create-room-button").onclick = () => {
                 visibility: form.querySelector("#new-room-visibility").value
             });
 
-            if (data.access_key) {
-                alert(
-                    "Private room created!\n\n" +
-                    "Chat ID: " + data.room_code +
-                    "\nAccess key: " + data.access_key +
-                    "\n\nSave this key. It will not be displayed again."
+            closeDialog();
+            try {
+                await loadRooms();
+
+                const rooms = await api("/rooms");
+                const created = rooms.rooms.find(
+                    room => room.id === data.room_id
                 );
+
+                if (created) await openRoom(created);
+            } catch (error) {
+                alert(error.message);
             }
 
-            closeDialog();
-            await loadRooms();
-
-            const rooms = await api("/rooms");
-            const created = rooms.rooms.find(
-                room => room.id === data.room_id
-            );
-
-            if (created) await openRoom(created);
+            if (data.access_key) {
+                showRoomCredentials(
+                    data.room_code,
+                    data.access_key,
+                    "Save this key. It will not be displayed again."
+                );
+            }
 
         } catch (error) {
             alert(error.message);
@@ -981,7 +1060,7 @@ async function manageRoom() {
             const newName =
                 content.querySelector("#edit-room-name").value;
 
-            await put("/rooms/" + selectedRoomId, {
+            const data = await put("/rooms/" + selectedRoomId, {
                 name: newName,
                 description:
                     content.querySelector("#edit-room-description").value,
@@ -994,12 +1073,23 @@ async function manageRoom() {
             });
 
             closeDialog();
-            await loadRooms();
+            try {
+                await loadRooms();
+                await openRoom({
+                    id: selectedRoomId,
+                    name: newName
+                });
+            } catch (error) {
+                alert(error.message);
+            }
 
-            await openRoom({
-                id: selectedRoomId,
-                name: newName
-            });
+            if (data.access_key) {
+                showRoomCredentials(
+                    room.room_code,
+                    data.access_key,
+                    "This room is now private. Save the key to invite members."
+                );
+            }
 
         } catch (error) {
             alert(error.message);
@@ -1040,7 +1130,11 @@ async function manageRoom() {
                 "/rooms/" + selectedRoomId + "/regenerate-key"
             );
 
-            alert("New access key:\n" + data.access_key);
+            showRoomCredentials(
+                room.room_code,
+                data.access_key,
+                "The old key has been replaced. Save this new key to invite members."
+            );
 
         } catch (error) {
             alert(error.message);
@@ -1070,9 +1164,12 @@ async function manageMembers() {
             section.className = "dialog-section";
 
             const title = document.createElement("h3");
+            const role = member.role === "owner"
+                ? "room admin"
+                : member.role;
             title.textContent =
                 (member.display_name || member.username) +
-                " (" + member.role + ")";
+                " (" + role + ")";
 
             section.appendChild(title);
 

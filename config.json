@@ -1,0 +1,16 @@
+{
+    "DATABASE": "chat.db",
+    "KEY_FILE": "secret.key",
+    "SECRET_KEY": "change-this-secret-key",
+    "NETWORK": {
+        "HOST": "0.0.0.0",
+        "PORT": "8000"
+    },
+
+    "GRD": "7",
+    "MPS": "20",
+    "ADMIN": {
+        "USERNAME": "admin",
+        "PASSWORD": "password "
+    }
+}

@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timedelta
 from cryptography.fernet import Fernet
 
-from config import DATABASE, KEY_FILE, GLOBAL_RETENTION_DAYS
+from server.init import DATABASE, KEY_FILE, GLOBAL_RETENTION_DAYS
 
 
 def now():
