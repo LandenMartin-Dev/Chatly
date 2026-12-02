@@ -58,9 +58,8 @@ THUMBNAIL_DIMENSION = 320
 IMAGE_QUALITY = 85
 
 
-# --------------------------------------------------
+ 
 # GENERAL HELPERS
-# --------------------------------------------------
 
 def result(data=None, status=200):
     return jsonify(data or {}), status
@@ -349,9 +348,8 @@ def create_access_key():
 
     
     
-# --------------------------------------------------
+ 
 # IMAGE HELPERS
-# --------------------------------------------------
 
 def encrypt_image_file(data):
     return IMAGE_CIPHER.encrypt(data)
@@ -596,9 +594,8 @@ def can_access_attachment(attachment):
     )
 
 
-# --------------------------------------------------
+ 
 # INITIAL DATABASE AND ADMIN ACCOUNT
-# --------------------------------------------------
 
 init_db()
 
@@ -684,9 +681,8 @@ create_default_admin()
 cleanup_global_messages()
 
 
-# --------------------------------------------------
+ 
 # ACCOUNT AND AUTHENTICATION
-# --------------------------------------------------
 
 @app.post("/api/register")
 def register():
@@ -829,10 +825,8 @@ def me():
     })
 
 
-# --------------------------------------------------
+ 
 # USER PROFILES
-# --------------------------------------------------
-
 
 @app.put("/api/profile")
 @login_required
@@ -1111,9 +1105,8 @@ def user_profile(user_id):
     return result(dict(user))
 
 
-# --------------------------------------------------
+ 
 # ONLINE STATUS
-# --------------------------------------------------
 
 @app.post("/api/heartbeat")
 @login_required
@@ -1153,9 +1146,8 @@ def status():
     return result({"online": count})
 
 
-# --------------------------------------------------
+ 
 # CHATROOM DIRECTORY AND CREATION
-# --------------------------------------------------
 
 @app.get("/api/rooms")
 @login_required
@@ -1257,9 +1249,8 @@ def create_room():
     return result(response, 201)
 
 
-# --------------------------------------------------
+ 
 # JOIN AND LEAVE ROOMS
-# --------------------------------------------------
 
 @app.post("/api/rooms/<int:room_id>/join")
 @login_required
@@ -1353,9 +1344,8 @@ def leave_room(room_id):
     return result({"success": True})
 
 
-# --------------------------------------------------
+ 
 # ROOM INFORMATION AND SETTINGS
-# --------------------------------------------------
 
 @app.get("/api/rooms/<int:room_id>")
 @login_required
@@ -1483,9 +1473,8 @@ def delete_room(room_id):
     return result({"success": True})
 
 
-# --------------------------------------------------
+ 
 # ROOM MEMBERS AND MODERATION
-# --------------------------------------------------
 
 @app.get("/api/rooms/<int:room_id>/members")
 @login_required
@@ -1627,9 +1616,8 @@ def unban_room_member(room_id, user_id):
     return result({"success": True})
 
 
-# --------------------------------------------------
+ 
 # ROOM MESSAGES
-# --------------------------------------------------
 
 @app.get("/api/messages/global")
 @login_required
@@ -1755,9 +1743,8 @@ def send_global_message():
     }, 201)
 
 
-# --------------------------------------------------
+ 
 # PRIVATE MESSAGES
-# --------------------------------------------------
 
 @app.get("/api/messages/private/<int:user_id>")
 @login_required
@@ -1903,9 +1890,8 @@ def send_private_message(user_id):
     }, 201)
 
 
-# --------------------------------------------------
+ 
 # IMAGE MESSAGES
-# --------------------------------------------------
 
 @app.post("/api/messages/global/image")
 @login_required
@@ -2007,9 +1993,8 @@ def view_attachment(attachment_id):
     return response
 
 
-# --------------------------------------------------
+ 
 # MESSAGE MODERATION
-# --------------------------------------------------
 
 @app.delete("/api/messages/<int:message_id>")
 @login_required
@@ -2053,9 +2038,8 @@ def delete_message(message_id):
     return result({"success": True})
 
 
-# --------------------------------------------------
+ 
 # WEBSITE ADMINISTRATION
-# --------------------------------------------------
 
 @app.get("/api/admin/users")
 @login_required
@@ -2304,9 +2288,8 @@ def file_too_large(error):
         "error": "Image exceeds the 10 MB upload limit"
     }), 413
 
-# --------------------------------------------------
+ 
 # SERVER
-# --------------------------------------------------
 
 if __name__ == "__main__":
     app.run(
